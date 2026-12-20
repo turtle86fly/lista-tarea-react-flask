@@ -1,7 +1,21 @@
-function Tarea({ titulo }) {
+function Tarea({ tarea, actualizarTarea }) {
   return (
     <div>
-      <h3>{titulo}</h3>
+      <input
+        type="checkbox"
+        checked={tarea.completado || false}
+        onChange={() => actualizarTarea(tarea.id)}
+      />
+
+      <span
+        style={{
+          textDecoration: tarea.completado
+            ? "line-through"
+            : "none",
+        }}
+      >
+        {tarea.titulo}
+      </span>
     </div>
   );
 }

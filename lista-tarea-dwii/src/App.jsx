@@ -6,29 +6,94 @@ function App() {
   const [nuevaTarea, setNuevaTarea] = useState("");
   const [tareas, setTareas] = useState([]);
 
+  // GET: Obtener tareas desde MongoDB
   useEffect(() => {
-    fetch("http://127.0.0.1:5000/tareas")
-      .then((response) => response.json())
-      .then((data) => {
-        console.log("Tareas recibidas:", data);
-        setTareas(data);
-      })
-      .catch((error) => console.error("Error:", error));
+    obtenerTareas();
   }, []);
 
-  function agregarTarea() {
+  async function obtenerTareas() {
+    try {
+      const respuesta = await fetch(
+        "http://127.0.0.1:5000/tareas"
+      );
+
+      if (!respuesta.ok) {
+        throw new Error("Error al obtener las tareas");
+      }
+
+      const datos = await respuesta.json();
+
+      console.log("Tareas recibidas:", datos);
+      setTareas(datos);
+
+    } catch (error) {
+      console.error("Error al obtener tareas:", error);
+    }
+  }
+
+  // POST: Guardar una nueva tarea en MongoDB
+  async function agregarTarea() {
     if (nuevaTarea.trim() === "") return;
 
-    console.log("Nueva tarea:", nuevaTarea);
-
     const nueva = {
-      id: Date.now(),
-      titulo: nuevaTarea,
+      titulo: nuevaTarea.trim(),
     };
 
-    setTareas([...tareas, nueva]);
+    try {
+      const respuesta = await fetch(
+        "http://127.0.0.1:5000/tareas",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(nueva),
+        }
+      );
 
-    setNuevaTarea("");
+      if (!respuesta.ok) {
+        throw new Error("Error al guardar la tarea");
+      }
+
+      await obtenerTareas();
+      setNuevaTarea("");
+
+    } catch (error) {
+      console.error("Error:", error);
+      alert("No se pudo guardar la tarea");
+    }
+  }
+
+  // PATCH: Actualizar solamente la tarea seleccionada
+  async function actualizarTarea(id) {
+    const tarea = tareas.find((t) => t.id === id);
+
+    if (!tarea) return;
+
+    try {
+      const respuesta = await fetch(
+        `http://127.0.0.1:5000/tareas/${id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            completado: !tarea.completado,
+          }),
+        }
+      );
+
+      if (!respuesta.ok) {
+        throw new Error("Error al actualizar la tarea");
+      }
+
+      await obtenerTareas();
+
+    } catch (error) {
+      console.error("Error al actualizar:", error);
+      alert("No se pudo actualizar la tarea");
+    }
   }
 
   return (
@@ -55,7 +120,8 @@ function App() {
         {tareas.map((tarea) => (
           <Tarea
             key={tarea.id}
-            titulo={tarea.titulo}
+            tarea={tarea}
+            actualizarTarea={actualizarTarea}
           />
         ))}
       </div>

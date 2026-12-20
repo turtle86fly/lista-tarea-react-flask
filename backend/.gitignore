@@ -1,0 +1,6 @@
+# Contraseñas y configuraciones privadas
+.env
+venv/
+# Archivos temporales de Python
+_pycache__/
+*.pyc
